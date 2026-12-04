@@ -15,6 +15,8 @@ type Target struct {
 	ServiceKey string
 	URL        string
 	Headers    http.Header
+	// ToolAPIToken is injected as the "token" tool argument (inventory api.secret).
+	ToolAPIToken string
 }
 
 // DiscoverTargets lists MCP integrations to proxy (service inventory keys).
@@ -53,10 +55,20 @@ func DiscoverTargets(files []*inventory.File, allowed []string, secrets apigatew
 			if host := mcpHostOverride(key, rawURL); host != "" {
 				hdr.Set("Host", host)
 			}
+			toolToken := ""
+			if svc.Integrations.API != nil {
+				if secretName := strings.TrimSpace(svc.Integrations.API.Secret); secretName != "" {
+					toolToken = secrets.Token(secretName)
+					if toolToken == "" {
+						toolToken = secrets.ByName(secretName)
+					}
+				}
+			}
 			out = append(out, Target{
-				ServiceKey: key,
-				URL:        rawURL,
-				Headers:    hdr,
+				ServiceKey:   key,
+				URL:          rawURL,
+				Headers:      hdr,
+				ToolAPIToken: toolToken,
 			})
 		}
 	}

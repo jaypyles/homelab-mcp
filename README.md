@@ -65,7 +65,9 @@ URLs come from inventory (`urls.internal`). Keys are read from `SECRETS_PATH/<na
 
 When `MCP_PROXY_SERVICES` includes `yamtrack`, homelab-mcp connects to inventory `integrations.mcp.url` at startup and re-exposes upstream tools **with the same names** (e.g. `yamtrack_list_media`). MCP clients see `homelab__yamtrack_list_media` when the server id is `homelab`.
 
-Upstream auth uses inventory `integrations.mcp.auth` secret files under `SECRETS_PATH` (e.g. `yamtrack_user_token` in compose).
+Upstream **transport** auth uses inventory `integrations.mcp.auth` under `SECRETS_PATH` (e.g. `yamtrack_user_token` → `Authorization: Bearer` on `/mcp`).
+
+When the same service has `integrations.api.secret`, homelab-mcp injects that value as the proxied tool argument `token` on each call (Yamtrack requires this integration key separately from MCP Bearer auth).
 
 Set `MCP_PROXY_SERVICES=none` to disable. Use `*` to proxy every inventory entry with `integrations.mcp`.
 
