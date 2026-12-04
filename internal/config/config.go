@@ -21,7 +21,7 @@ func Load() Config {
 	return Config{
 		Addr:          envOr("ADDR", ":8080"),
 		MCPPath:       envOr("MCP_PATH", "/mcp"),
-		InventoryPath: envOr("INVENTORY_PATH", "/inventory/media.yaml"),
+		InventoryPath: envOr("INVENTORY_PATH", "/inventory"),
 		MCPToken:      os.Getenv("HOMELAB_MCP_TOKEN"),
 		HealthTimeout: durationEnv("HEALTH_TIMEOUT", 5*time.Second),
 		HealthWorkers: intEnv("HEALTH_WORKERS", 8),

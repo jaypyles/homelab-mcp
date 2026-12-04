@@ -30,7 +30,7 @@ func TestDescribeAndHealth(t *testing.T) {
 		return s
 	}()
 
-	cat := catalog.New(file, 2*time.Second, 2)
+	cat := catalog.New([]*inventory.File{file}, 2*time.Second, 2)
 	detail, err := cat.DescribeService("media.yamtrack")
 	if err != nil {
 		t.Fatalf("DescribeService: %v", err)

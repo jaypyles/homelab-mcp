@@ -21,7 +21,7 @@ COPY --from=builder /out/homelab-mcp /usr/local/bin/homelab-mcp
 
 ENV ADDR=:8080 \
     MCP_PATH=/mcp \
-    INVENTORY_PATH=/inventory/media.yaml
+    INVENTORY_PATH=/inventory
 
 EXPOSE 8080
 

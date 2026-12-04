@@ -11,23 +11,27 @@ import (
 	"github.com/jaypyles/homelab-mcp/internal/inventory"
 )
 
-// Catalog answers list/describe/health queries over a loaded inventory file.
+// Catalog answers list/describe/health queries over one or more inventory files.
 type Catalog struct {
-	file    *inventory.File
+	files   []*inventory.File
 	client  *http.Client
 	timeout time.Duration
 	workers int
 }
 
-// Node returns the inventory node name (e.g. media).
+// Node returns inventory node name(s) (e.g. media or media,nginx).
 func (c *Catalog) Node() string {
-	return c.file.Node
+	nodes := make([]string, len(c.files))
+	for i, f := range c.files {
+		nodes[i] = f.Node
+	}
+	return strings.Join(nodes, ",")
 }
 
-// New builds a catalog from a parsed inventory file.
-func New(file *inventory.File, timeout time.Duration, workers int) *Catalog {
+// New builds a catalog from parsed inventory file(s).
+func New(files []*inventory.File, timeout time.Duration, workers int) *Catalog {
 	return &Catalog{
-		file: file,
+		files: files,
 		client: &http.Client{
 			Timeout: timeout,
 		},
@@ -39,6 +43,7 @@ func New(file *inventory.File, timeout time.Duration, workers int) *Catalog {
 // ServiceSummary is the list view for agents.
 type ServiceSummary struct {
 	ID     string   `json:"id"`
+	Node   string   `json:"node"`
 	Title  string   `json:"title"`
 	Public string   `json:"public_url,omitempty"`
 	Tags   []string `json:"tags,omitempty"`
@@ -72,32 +77,35 @@ type HealthResult struct {
 // ListServices returns summaries, optionally filtered by tag (any match).
 func (c *Catalog) ListServices(tagFilter string) []ServiceSummary {
 	tagFilter = strings.ToLower(strings.TrimSpace(tagFilter))
-	out := make([]ServiceSummary, 0, len(c.file.Services))
-	for key, svc := range c.file.Services {
-		if tagFilter != "" && !hasTag(svc.Tags, tagFilter) {
-			continue
+	var out []ServiceSummary
+	for _, file := range c.files {
+		for key, svc := range file.Services {
+			if tagFilter != "" && !hasTag(svc.Tags, tagFilter) {
+				continue
+			}
+			out = append(out, ServiceSummary{
+				ID:     file.ServiceID(key),
+				Node:   file.Node,
+				Title:  svc.Title,
+				Public: svc.URLs.Public,
+				Tags:   append([]string(nil), svc.Tags...),
+			})
 		}
-		out = append(out, ServiceSummary{
-			ID:     c.file.ServiceID(key),
-			Title:  svc.Title,
-			Public: svc.URLs.Public,
-			Tags:   append([]string(nil), svc.Tags...),
-		})
 	}
 	return out
 }
 
 // DescribeService returns one service by canonical id or bare key (yamtrack).
 func (c *Catalog) DescribeService(id string) (ServiceDetail, error) {
-	key, err := c.resolveKey(id)
+	file, key, err := c.resolveService(id)
 	if err != nil {
 		return ServiceDetail{}, err
 	}
-	svc := c.file.Services[key]
+	svc := file.Services[key]
 	return ServiceDetail{
-		ID:             c.file.ServiceID(key),
+		ID:             file.ServiceID(key),
 		Title:          svc.Title,
-		Node:           c.file.Node,
+		Node:           file.Node,
 		Stack:          svc.Stack,
 		ComposeService: svc.ComposeService,
 		Container:      svc.Container,
@@ -111,68 +119,94 @@ func (c *Catalog) DescribeService(id string) (ServiceDetail, error) {
 
 // HealthSummary probes services that define health.path.
 func (c *Catalog) HealthSummary(ctx context.Context, idFilter, tagFilter string) []HealthResult {
-	keys := c.matchingKeys(idFilter, tagFilter)
-	if len(keys) == 0 {
+	refs := c.matchingRefs(idFilter, tagFilter)
+	if len(refs) == 0 {
 		return nil
 	}
-	results := make([]HealthResult, len(keys))
+	results := make([]HealthResult, len(refs))
 	sem := make(chan struct{}, c.workers)
 	var wg sync.WaitGroup
-	for i, key := range keys {
+	for i, ref := range refs {
 		wg.Add(1)
-		go func(i int, key string) {
+		go func(i int, ref serviceRef) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			results[i] = c.probe(ctx, key)
-		}(i, key)
+			results[i] = c.probe(ctx, ref)
+		}(i, ref)
 	}
 	wg.Wait()
 	return results
 }
 
-func (c *Catalog) matchingKeys(idFilter, tagFilter string) []string {
+type serviceRef struct {
+	file *inventory.File
+	key  string
+}
+
+func (c *Catalog) matchingRefs(idFilter, tagFilter string) []serviceRef {
 	idFilter = strings.TrimSpace(idFilter)
 	tagFilter = strings.ToLower(strings.TrimSpace(tagFilter))
 	if idFilter != "" {
-		key, err := c.resolveKey(idFilter)
+		file, key, err := c.resolveService(idFilter)
 		if err != nil {
 			return nil
 		}
-		return []string{key}
+		return []serviceRef{{file: file, key: key}}
 	}
-	keys := make([]string, 0, len(c.file.Services))
-	for key, svc := range c.file.Services {
-		if svc.Health.Path == "" {
-			continue
+	var refs []serviceRef
+	for _, file := range c.files {
+		for key, svc := range file.Services {
+			if svc.Health.Path == "" {
+				continue
+			}
+			if tagFilter != "" && !hasTag(svc.Tags, tagFilter) {
+				continue
+			}
+			refs = append(refs, serviceRef{file: file, key: key})
 		}
-		if tagFilter != "" && !hasTag(svc.Tags, tagFilter) {
-			continue
-		}
-		keys = append(keys, key)
 	}
-	return keys
+	return refs
 }
 
-func (c *Catalog) resolveKey(id string) (string, error) {
+func (c *Catalog) resolveService(id string) (*inventory.File, string, error) {
 	id = strings.TrimSpace(id)
 	if id == "" {
-		return "", fmt.Errorf("service id is required")
+		return nil, "", fmt.Errorf("service id is required")
 	}
-	prefix := c.file.Node + "."
-	if strings.HasPrefix(id, prefix) {
-		id = strings.TrimPrefix(id, prefix)
+	for _, file := range c.files {
+		prefix := file.Node + "."
+		local := id
+		if strings.HasPrefix(id, prefix) {
+			local = strings.TrimPrefix(id, prefix)
+			if _, ok := file.Services[local]; ok {
+				return file, local, nil
+			}
+		}
 	}
-	if _, ok := c.file.Services[id]; !ok {
-		return "", fmt.Errorf("unknown service %q", id)
+	if strings.Contains(id, ".") {
+		return nil, "", fmt.Errorf("unknown service %q", id)
 	}
-	return id, nil
+	var matches []serviceRef
+	for _, file := range c.files {
+		if _, ok := file.Services[id]; ok {
+			matches = append(matches, serviceRef{file: file, key: id})
+		}
+	}
+	switch len(matches) {
+	case 0:
+		return nil, "", fmt.Errorf("unknown service %q", id)
+	case 1:
+		return matches[0].file, matches[0].key, nil
+	default:
+		return nil, "", fmt.Errorf("ambiguous service %q (use node.service id)", id)
+	}
 }
 
-func (c *Catalog) probe(ctx context.Context, key string) HealthResult {
-	svc := c.file.Services[key]
+func (c *Catalog) probe(ctx context.Context, ref serviceRef) HealthResult {
+	svc := ref.file.Services[ref.key]
 	result := HealthResult{
-		ID:    c.file.ServiceID(key),
+		ID:    ref.file.ServiceID(ref.key),
 		Title: svc.Title,
 	}
 	base, err := healthBaseURL(svc)

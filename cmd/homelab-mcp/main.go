@@ -15,12 +15,12 @@ import (
 func main() {
 	cfg := config.Load()
 
-	inv, err := inventory.Load(cfg.InventoryPath)
+	files, err := inventory.LoadPath(cfg.InventoryPath)
 	if err != nil {
 		log.Fatalf("inventory: %v", err)
 	}
 
-	cat := catalog.New(inv, cfg.HealthTimeout, cfg.HealthWorkers)
+	cat := catalog.New(files, cfg.HealthTimeout, cfg.HealthWorkers)
 	mcpServer := mcpserver.New(cat)
 	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server {
 		return mcpServer
@@ -29,9 +29,9 @@ func main() {
 	handler := api.NewRouter(cfg.MCPPath, cfg.MCPToken, mcpHandler)
 
 	log.Printf(
-		"homelab-mcp listening on %s (node=%s, inventory=%s, mcp=%s)",
+		"homelab-mcp listening on %s (nodes=%s, inventory=%s, mcp=%s)",
 		cfg.Addr,
-		inv.Node,
+		inventory.NodesLabel(files),
 		cfg.InventoryPath,
 		cfg.MCPPath,
 	)

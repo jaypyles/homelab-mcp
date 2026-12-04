@@ -27,7 +27,7 @@ GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
 |----------|---------|-------------|
 | `ADDR` | `:8080` | HTTP listen address |
 | `MCP_PATH` | `/mcp` | Streamable MCP path |
-| `INVENTORY_PATH` | `/inventory/media.yaml` | Node inventory YAML (compose repo) |
+| `INVENTORY_PATH` | `/inventory` | Directory of `*.yaml` or a single inventory file |
 | `HOMELAB_MCP_TOKEN` | *(empty)* | If set, `Authorization: Bearer` required on MCP |
 | `HEALTH_TIMEOUT` | `5s` | Per-probe HTTP timeout |
 | `HEALTH_WORKERS` | `8` | Concurrent health checks |
