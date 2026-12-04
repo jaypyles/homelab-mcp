@@ -60,6 +60,10 @@ URLs come from inventory (`urls.internal`). Keys are read from `SECRETS_PATH/<na
 | `homelab_jellyfin_api_request` | Jellyfin REST escape hatch |
 | `homelab_qb_api_request` | qBittorrent WebUI (`/api/v2/...`) |
 | `homelab_yamtrack_api_request` | Yamtrack REST; use `{token}` in path |
+| `homelab_rdg_sync` | RDG `POST /sync` on inventory node (`media`, `nginx`) |
+| `homelab_rdg_ps` | RDG `GET /ps` |
+| `homelab_rdg_logs` | RDG service logs (`service`, optional `tail`) |
+| `homelab_rdg_restart` | RDG restart all or one stack (`pull` = image pull + recreate) |
 
 ### Proxied domain MCP tools
 
@@ -91,4 +95,14 @@ Service ids: `{node}.{service_key}` (e.g. `media.yamtrack`).
 }
 ```
 
-RDG-backed restart/sync tools are planned for a later release.
+### RDG inventory
+
+Per-node top-level block in `inventory/<node>.yaml`:
+
+```yaml
+rdg:
+  url: http://192.168.50.130:6005
+  auth: rdg_token
+```
+
+Mount `rdg_token` in the homelab-mcp container; it must match each host’s `RDG_TOKEN` when set. Override URL with `RDG_<NODE>_URL`. Env: `RDG_TIMEOUT`, `RDG_PULL_TIMEOUT`.

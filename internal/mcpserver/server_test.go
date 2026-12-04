@@ -47,7 +47,7 @@ func TestToolResultsExposeResponseData(t *testing.T) {
 	}
 	cat := catalog.New([]*inventory.File{{Node: "media", Services: services}}, time.Second, 2)
 	gateway := apigateway.New(cat, apigateway.Secrets{}, time.Second, 12000)
-	server := New(cat, gateway, nil)
+	server := New(cat, gateway, nil, nil)
 	clientTransport, serverTransport := mcp.NewInMemoryTransports()
 	ctx := context.Background()
 	serverSession, err := server.Connect(ctx, serverTransport, nil)
