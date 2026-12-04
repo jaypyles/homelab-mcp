@@ -17,5 +17,18 @@ services:
       mcp:
         url: http://yamtrackt:8000/mcp
         auth: yamtrack_user_token
+      api:
+        base: /api/v1
+        secret: yamtrack_integration_token
     tags: [media, mcp]
     agent_hints: Use yamtrack_track_media to add catalog titles.
+
+  sonarr:
+    title: Sonarr
+    urls:
+      internal: http://127.0.0.1:18989
+    integrations:
+      api:
+        auth: X-Api-Key
+        secret: sonarr_api
+    tags: [arr]
