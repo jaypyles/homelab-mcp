@@ -2,7 +2,6 @@ package mcpserver
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/jaypyles/homelab-mcp/internal/apigateway"
 	"github.com/jaypyles/homelab-mcp/internal/catalog"
@@ -46,7 +45,7 @@ type listServicesParams struct {
 }
 
 type listServicesOutput struct {
-	Node     string                  `json:"node"`
+	Node     string                   `json:"node"`
 	Services []catalog.ServiceSummary `json:"services"`
 }
 
@@ -56,7 +55,7 @@ func listServicesTool(cat *catalog.Catalog) mcp.ToolHandlerFor[listServicesParam
 			Node:     cat.Node(),
 			Services: cat.ListServices(params.Tag),
 		}
-		return textResult("%d service(s) on node %s", len(out.Services), out.Node), out, nil
+		return nil, out, nil
 	}
 }
 
@@ -74,7 +73,7 @@ func describeServiceTool(cat *catalog.Catalog) mcp.ToolHandlerFor[describeServic
 		if err != nil {
 			return nil, describeServiceOutput{}, err
 		}
-		return textResult("service %s", detail.ID), describeServiceOutput{Service: detail}, nil
+		return nil, describeServiceOutput{Service: detail}, nil
 	}
 }
 
@@ -91,14 +90,6 @@ func healthSummaryTool(cat *catalog.Catalog) mcp.ToolHandlerFor[healthSummaryPar
 	return func(ctx context.Context, _ *mcp.CallToolRequest, params healthSummaryParams) (*mcp.CallToolResult, healthSummaryOutput, error) {
 		results := cat.HealthSummary(ctx, params.ID, params.Tag)
 		out := healthSummaryOutput{Results: results}
-		return textResult("%d health result(s)", len(results)), out, nil
-	}
-}
-
-func textResult(format string, args ...any) *mcp.CallToolResult {
-	return &mcp.CallToolResult{
-		Content: []mcp.Content{
-			&mcp.TextContent{Text: fmt.Sprintf(format, args...)},
-		},
+		return nil, out, nil
 	}
 }

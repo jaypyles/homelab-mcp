@@ -16,7 +16,24 @@ type apiRequestParams struct {
 }
 
 type apiRequestOutput struct {
-	Result jsonapi.Result `json:"result"`
+	Result apiResult `json:"result"`
+}
+
+// Body is arbitrary JSON. json.RawMessage would be inferred as a byte-array
+// schema, even though its JSON encoding may be any JSON value.
+type apiResult struct {
+	OK        bool   `json:"ok"`
+	Status    int    `json:"status"`
+	Body      any    `json:"body"`
+	Truncated bool   `json:"truncated"`
+	Error     string `json:"error,omitempty"`
+}
+
+func apiOutput(res jsonapi.Result) apiRequestOutput {
+	return apiRequestOutput{Result: apiResult{
+		OK: res.OK, Status: res.Status, Body: res.Body,
+		Truncated: res.Truncated, Error: res.Error,
+	}}
 }
 
 type qbRequestParams struct {
@@ -82,8 +99,7 @@ func yamtrackTool(gw *apigateway.Gateway) mcp.ToolHandlerFor[apiRequestParams, a
 
 func qbTool(gw *apigateway.Gateway) mcp.ToolHandlerFor[qbRequestParams, apiRequestOutput] {
 	return func(_ context.Context, _ *mcp.CallToolRequest, params qbRequestParams) (*mcp.CallToolResult, apiRequestOutput, error) {
-		out := apiRequestOutput{Result: gw.QB(params.Path, params.Params)}
-		return apiTextResult(out.Result), out, nil
+		return nil, apiOutput(gw.QB(params.Path, params.Params)), nil
 	}
 }
 
@@ -98,14 +114,6 @@ func apiTool(
 			Query:  params.Query,
 			Body:   params.Body,
 		}
-		out := apiRequestOutput{Result: call(gw, in)}
-		return apiTextResult(out.Result), out, nil
+		return nil, apiOutput(call(gw, in)), nil
 	}
-}
-
-func apiTextResult(res jsonapi.Result) *mcp.CallToolResult {
-	if res.Error != "" {
-		return textResult("error: %s", res.Error)
-	}
-	return textResult("http %d ok=%v truncated=%v", res.Status, res.OK, res.Truncated)
 }
