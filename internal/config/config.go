@@ -17,6 +17,7 @@ type Config struct {
 	APIRequestTimeout time.Duration
 	HealthTimeout     time.Duration
 	HealthWorkers     int
+	MCPProxyServices  []string
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -30,7 +31,27 @@ func Load() Config {
 		APIRequestTimeout: durationEnv("API_REQUEST_TIMEOUT", 20*time.Second),
 		HealthTimeout:     durationEnv("HEALTH_TIMEOUT", 5*time.Second),
 		HealthWorkers:     intEnv("HEALTH_WORKERS", 8),
+		MCPProxyServices:  csvEnv("MCP_PROXY_SERVICES", []string{"yamtrack"}),
 	}
+}
+
+func csvEnv(key string, defaultValue []string) []string {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return defaultValue
+	}
+	if raw == "none" || raw == "off" || raw == "-" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func secretFromEnv(valueKey, fileKey string) string {

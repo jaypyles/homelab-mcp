@@ -30,6 +30,15 @@ func (s Secrets) read(name string, envKeys ...string) string {
 	return ""
 }
 
+// ByName reads a secret file or env override for an inventory secret name.
+func (s Secrets) ByName(secretName string) string {
+	if strings.TrimSpace(secretName) == "" {
+		return ""
+	}
+	upper := strings.ToUpper(strings.ReplaceAll(secretName, "-", "_"))
+	return s.read(secretName, upper)
+}
+
 func (s Secrets) apiKey(secretName string) string {
 	upper := strings.ToUpper(strings.ReplaceAll(secretName, "-", "_"))
 	keys := []string{upper + "_KEY", upper}
