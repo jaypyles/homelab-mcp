@@ -1,0 +1,21 @@
+version: 1
+node: media
+
+services:
+  yamtrack:
+    title: Yamtrack
+    stack: nodes/media/yamtrack.yaml
+    compose_service: yamtrack
+    container: yamtrackt
+    urls:
+      public: https://track.example.dev
+      internal: http://yamtrackt:8000
+    health:
+      path: /health/
+      use: internal
+    integrations:
+      mcp:
+        url: http://yamtrackt:8000/mcp
+        auth: yamtrack_user_token
+    tags: [media, mcp]
+    agent_hints: Use yamtrack_track_media to add catalog titles.

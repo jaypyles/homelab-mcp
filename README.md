@@ -1,0 +1,63 @@
+# homelab-mcp
+
+Read-only **homelab control plane** for agents: service inventory, URLs, integration hints, and HTTP health probes. Ships as **streamable HTTP MCP** (same listener as `GET /healthz`).
+
+Domain MCPs (Yamtrack, Searxng, …) stay separate; homelab-mcp answers *what exists, where it lives, is it up*.
+
+## Quick start
+
+```bash
+export INVENTORY_PATH=./inventory/media.yaml   # from compose repo
+go run ./cmd/homelab-mcp
+```
+
+```bash
+docker build -t homelab-mcp .
+docker run --rm -p 8080:8080 \
+  -v "$PWD/../compose/inventory:/inventory:ro" \
+  -e HOMELAB_MCP_TOKEN=dev-token \
+  homelab-mcp
+```
+
+GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
+
+## Environment
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ADDR` | `:8080` | HTTP listen address |
+| `MCP_PATH` | `/mcp` | Streamable MCP path |
+| `INVENTORY_PATH` | `/inventory/media.yaml` | Node inventory YAML (compose repo) |
+| `HOMELAB_MCP_TOKEN` | *(empty)* | If set, `Authorization: Bearer` required on MCP |
+| `HEALTH_TIMEOUT` | `5s` | Per-probe HTTP timeout |
+| `HEALTH_WORKERS` | `8` | Concurrent health checks |
+
+## MCP tools
+
+| Tool | Purpose |
+|------|---------|
+| `homelab_list_services` | Optional `tag` filter |
+| `homelab_describe_service` | `id` = `media.yamtrack` or `yamtrack` |
+| `homelab_health_summary` | Optional `id` or `tag` |
+
+## Inventory
+
+The [compose](https://github.com/jaypyles/compose) repo holds `inventory/<node>.yaml`. Mount that directory at `/inventory` in the container.
+
+Service ids: `{node}.{service_key}` (e.g. `media.yamtrack`).
+
+## Discord bot
+
+```json
+"mcp": {
+  "servers": {
+    "homelab": {
+      "type": "http",
+      "url": "http://homelab-mcp:8080/mcp",
+      "headers": { "Authorization": "Bearer <HOMELAB_MCP_TOKEN>" }
+    }
+  }
+}
+```
+
+RDG-backed restart/sync tools are planned for a later release.

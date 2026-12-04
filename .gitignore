@@ -1,0 +1,4 @@
+/homelab-mcp
+*.exe
+.idea/
+.vscode/

@@ -1,0 +1,60 @@
+package config
+
+import (
+	"os"
+	"strconv"
+	"time"
+)
+
+// Config holds process-wide settings from the environment.
+type Config struct {
+	Addr            string
+	MCPPath         string
+	InventoryPath   string
+	MCPToken        string
+	HealthTimeout   time.Duration
+	HealthWorkers   int
+}
+
+// Load reads configuration from environment variables with sensible defaults.
+func Load() Config {
+	return Config{
+		Addr:          envOr("ADDR", ":8080"),
+		MCPPath:       envOr("MCP_PATH", "/mcp"),
+		InventoryPath: envOr("INVENTORY_PATH", "/inventory/media.yaml"),
+		MCPToken:      os.Getenv("HOMELAB_MCP_TOKEN"),
+		HealthTimeout: durationEnv("HEALTH_TIMEOUT", 5*time.Second),
+		HealthWorkers: intEnv("HEALTH_WORKERS", 8),
+	}
+}
+
+func envOr(key, defaultValue string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return defaultValue
+}
+
+func durationEnv(key string, defaultValue time.Duration) time.Duration {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return defaultValue
+	}
+	parsed, err := time.ParseDuration(raw)
+	if err != nil || parsed <= 0 {
+		return defaultValue
+	}
+	return parsed
+}
+
+func intEnv(key string, defaultValue int) int {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return defaultValue
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n <= 0 {
+		return defaultValue
+	}
+	return n
+}
