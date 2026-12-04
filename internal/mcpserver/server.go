@@ -6,14 +6,15 @@ import (
 
 	"github.com/jaypyles/homelab-mcp/internal/apigateway"
 	"github.com/jaypyles/homelab-mcp/internal/catalog"
+	"github.com/jaypyles/homelab-mcp/internal/mcpproxy"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 // New builds the homelab MCP tool server.
-func New(cat *catalog.Catalog, gw *apigateway.Gateway) *mcp.Server {
+func New(cat *catalog.Catalog, gw *apigateway.Gateway, proxies *mcpproxy.Registry) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "homelab-mcp",
-		Version: "0.2.0",
+		Version: "0.3.0",
 	}, nil)
 
 	mcp.AddTool(server, &mcp.Tool{
@@ -32,6 +33,10 @@ func New(cat *catalog.Catalog, gw *apigateway.Gateway) *mcp.Server {
 	}, healthSummaryTool(cat))
 
 	registerAPITools(server, gw)
+
+	if proxies != nil {
+		proxies.RegisterTools(server)
+	}
 
 	return server
 }

@@ -31,6 +31,8 @@ GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
 | `HOMELAB_MCP_TOKEN` | *(empty)* | If set, `Authorization: Bearer` required on MCP |
 | `SECRETS_PATH` | `/run/secrets` | Directory of API key files (see below) |
 | `API_REQUEST_TIMEOUT` | `20s` | REST proxy per-request timeout |
+| `MCP_PROXY_SERVICES` | `yamtrack` | Comma-separated inventory service keys to **proxy** upstream MCP tools (`none` disables). Use `*` for every service with `integrations.mcp`. |
+| `YAMTRACK_MCP_HOST` | `127.0.0.1:23848` | `Host` header when MCP URL uses docker hostname `yamtrackt` |
 | `HEALTH_TIMEOUT` | `5s` | Per-probe HTTP timeout |
 | `HEALTH_WORKERS` | `8` | Concurrent health checks |
 
@@ -58,6 +60,14 @@ URLs come from inventory (`urls.internal`). Keys are read from `SECRETS_PATH/<na
 | `homelab_jellyfin_api_request` | Jellyfin REST escape hatch |
 | `homelab_qb_api_request` | qBittorrent WebUI (`/api/v2/...`) |
 | `homelab_yamtrack_api_request` | Yamtrack REST; use `{token}` in path |
+
+### Proxied domain MCP tools
+
+When `MCP_PROXY_SERVICES` includes `yamtrack`, homelab-mcp connects to inventory `integrations.mcp.url` at startup and re-exposes upstream tools **with the same names** (e.g. `yamtrack_list_media`). MCP clients see `homelab__yamtrack_list_media` when the server id is `homelab`.
+
+Upstream auth uses inventory `integrations.mcp.auth` secret files under `SECRETS_PATH` (e.g. `yamtrack_user_token` in compose).
+
+Set `MCP_PROXY_SERVICES=none` to disable. Use `*` to proxy every inventory entry with `integrations.mcp`.
 
 ## Inventory
 
