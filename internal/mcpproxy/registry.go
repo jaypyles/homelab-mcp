@@ -21,9 +21,10 @@ type Registry struct {
 }
 
 type upstreamSession struct {
-	serviceKey string
-	session    *mcp.ClientSession
-	tools      []*mcp.Tool
+	serviceKey   string
+	session      *mcp.ClientSession
+	tools        []*mcp.Tool
+	toolAPIToken string
 }
 
 // Connect discovers upstream MCP servers and connects to each.
@@ -43,9 +44,10 @@ func (r *Registry) Connect(ctx context.Context, files []*inventory.File, allowed
 		}
 		r.mu.Lock()
 		r.sessions = append(r.sessions, &upstreamSession{
-			serviceKey: t.ServiceKey,
-			session:    sess,
-			tools:      tools,
+			serviceKey:   t.ServiceKey,
+			session:      sess,
+			tools:        tools,
+			toolAPIToken: t.ToolAPIToken,
 		})
 		r.mu.Unlock()
 		log.Printf("mcp proxy: connected %s (%d tools)", t.ServiceKey, len(tools))
@@ -84,12 +86,12 @@ func (r *Registry) RegisterTools(server *mcp.Server) {
 
 	for _, up := range sessions {
 		for _, tool := range up.tools {
-			registerOne(server, up.session, tool)
+			registerOne(server, up.session, tool, up.toolAPIToken)
 		}
 	}
 }
 
-func registerOne(server *mcp.Server, session *mcp.ClientSession, tool *mcp.Tool) {
+func registerOne(server *mcp.Server, session *mcp.ClientSession, tool *mcp.Tool, toolAPIToken string) {
 	if tool == nil {
 		return
 	}
@@ -102,6 +104,10 @@ func registerOne(server *mcp.Server, session *mcp.ClientSession, tool *mcp.Tool)
 			if err := json.Unmarshal(req.Params.Arguments, &args); err != nil {
 				return nil, fmt.Errorf("arguments: %w", err)
 			}
+		}
+		args, err := injectToolAPIToken(args, toolAPIToken)
+		if err != nil {
+			return nil, fmt.Errorf("inject api token: %w", err)
 		}
 		callCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		defer cancel()

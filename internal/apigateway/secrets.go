@@ -49,9 +49,14 @@ func (s Secrets) apiKey(secretName string) string {
 	return s.read(secretName, keys...)
 }
 
-func (s Secrets) token(name string) string {
+// Token reads integration-style secret files and env (e.g. yamtrack_integration_token).
+func (s Secrets) Token(name string) string {
 	upper := strings.ToUpper(strings.ReplaceAll(name, "-", "_"))
 	return s.read(name, upper+"_TOKEN", "YAMTRACK_TOKEN", "YAMTRACK_INTEGRATION_TOKEN")
+}
+
+func (s Secrets) token(name string) string {
+	return s.Token(name)
 }
 
 func (s Secrets) qbCredentials() (user, pass string) {
