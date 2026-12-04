@@ -9,12 +9,14 @@ import (
 
 // Config holds process-wide settings from the environment.
 type Config struct {
-	Addr            string
-	MCPPath         string
-	InventoryPath   string
-	MCPToken        string
-	HealthTimeout   time.Duration
-	HealthWorkers   int
+	Addr              string
+	MCPPath           string
+	InventoryPath     string
+	MCPToken          string
+	SecretsPath       string
+	APIRequestTimeout time.Duration
+	HealthTimeout     time.Duration
+	HealthWorkers     int
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -23,9 +25,11 @@ func Load() Config {
 		Addr:          envOr("ADDR", ":8080"),
 		MCPPath:       envOr("MCP_PATH", "/mcp"),
 		InventoryPath: envOr("INVENTORY_PATH", "/inventory"),
-		MCPToken:      secretFromEnv("HOMELAB_MCP_TOKEN", "HOMELAB_MCP_TOKEN_FILE"),
-		HealthTimeout: durationEnv("HEALTH_TIMEOUT", 5*time.Second),
-		HealthWorkers: intEnv("HEALTH_WORKERS", 8),
+		MCPToken:          secretFromEnv("HOMELAB_MCP_TOKEN", "HOMELAB_MCP_TOKEN_FILE"),
+		SecretsPath:       envOr("SECRETS_PATH", "/run/secrets"),
+		APIRequestTimeout: durationEnv("API_REQUEST_TIMEOUT", 20*time.Second),
+		HealthTimeout:     durationEnv("HEALTH_TIMEOUT", 5*time.Second),
+		HealthWorkers:     intEnv("HEALTH_WORKERS", 8),
 	}
 }
 

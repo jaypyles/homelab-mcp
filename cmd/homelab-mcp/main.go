@@ -5,9 +5,11 @@ import (
 	"net/http"
 
 	"github.com/jaypyles/homelab-mcp/internal/api"
+	"github.com/jaypyles/homelab-mcp/internal/apigateway"
 	"github.com/jaypyles/homelab-mcp/internal/catalog"
 	"github.com/jaypyles/homelab-mcp/internal/config"
 	"github.com/jaypyles/homelab-mcp/internal/inventory"
+	"github.com/jaypyles/homelab-mcp/internal/jsonapi"
 	"github.com/jaypyles/homelab-mcp/internal/mcpserver"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -21,7 +23,13 @@ func main() {
 	}
 
 	cat := catalog.New(files, cfg.HealthTimeout, cfg.HealthWorkers)
-	mcpServer := mcpserver.New(cat)
+	gw := apigateway.New(
+		cat,
+		apigateway.Secrets{Dir: cfg.SecretsPath},
+		cfg.APIRequestTimeout,
+		jsonapi.DefaultResponseLimit,
+	)
+	mcpServer := mcpserver.New(cat, gw)
 	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server {
 		return mcpServer
 	}, &mcp.StreamableHTTPOptions{Stateless: true})

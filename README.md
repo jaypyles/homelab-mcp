@@ -29,8 +29,22 @@ GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
 | `MCP_PATH` | `/mcp` | Streamable MCP path |
 | `INVENTORY_PATH` | `/inventory` | Directory of `*.yaml` or a single inventory file |
 | `HOMELAB_MCP_TOKEN` | *(empty)* | If set, `Authorization: Bearer` required on MCP |
+| `SECRETS_PATH` | `/run/secrets` | Directory of API key files (see below) |
+| `API_REQUEST_TIMEOUT` | `20s` | REST proxy per-request timeout |
 | `HEALTH_TIMEOUT` | `5s` | Per-probe HTTP timeout |
 | `HEALTH_WORKERS` | `8` | Concurrent health checks |
+
+### REST proxy secrets
+
+URLs come from inventory (`urls.internal`). Keys are read from `SECRETS_PATH/<name>` (compose inventory `integrations.api.secret`) or env overrides:
+
+| Service | Secret file | Env overrides |
+|---------|-------------|----------------|
+| Sonarr | `sonarr_api` | `SONARR_API_KEY` |
+| Radarr | `radarr_api` | `RADARR_API_KEY` |
+| Jellyfin | `jellyfin_api` | `JELLYFIN_API_KEY` |
+| Yamtrack | `yamtrack_integration_token` | `YAMTRACK_TOKEN` |
+| qBittorrent | `qb_webui` (`user:pass` or two lines) | `QB_USERNAME` / `QB_PASSWORD` |
 
 ## MCP tools
 
@@ -39,6 +53,11 @@ GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
 | `homelab_list_services` | Optional `tag` filter |
 | `homelab_describe_service` | `id` = `media.yamtrack` or `yamtrack` |
 | `homelab_health_summary` | Optional `id` or `tag` |
+| `homelab_sonarr_api_request` | Sonarr REST escape hatch (`/api/v3/...`) |
+| `homelab_radarr_api_request` | Radarr REST escape hatch |
+| `homelab_jellyfin_api_request` | Jellyfin REST escape hatch |
+| `homelab_qb_api_request` | qBittorrent WebUI (`/api/v2/...`) |
+| `homelab_yamtrack_api_request` | Yamtrack REST; use `{token}` in path |
 
 ## Inventory
 
