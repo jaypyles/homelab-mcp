@@ -31,6 +31,8 @@ GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
 | `HOMELAB_MCP_TOKEN` | *(empty)* | If set, `Authorization: Bearer` required on MCP |
 | `SECRETS_PATH` | `/run/secrets` | Directory of API key files (see below) |
 | `API_REQUEST_TIMEOUT` | `20s` | REST proxy per-request timeout |
+| `MCP_PROXY_SERVICES` | `yamtrack` | Comma-separated inventory service keys to **proxy** upstream MCP tools (`none` disables). Use `*` for every service with `integrations.mcp`. |
+| `YAMTRACK_MCP_HOST` | `127.0.0.1:23848` | `Host` header when MCP URL uses docker hostname `yamtrackt` |
 | `HEALTH_TIMEOUT` | `5s` | Per-probe HTTP timeout |
 | `HEALTH_WORKERS` | `8` | Concurrent health checks |
 
