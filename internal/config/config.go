@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -22,10 +23,25 @@ func Load() Config {
 		Addr:          envOr("ADDR", ":8080"),
 		MCPPath:       envOr("MCP_PATH", "/mcp"),
 		InventoryPath: envOr("INVENTORY_PATH", "/inventory"),
-		MCPToken:      os.Getenv("HOMELAB_MCP_TOKEN"),
+		MCPToken:      secretFromEnv("HOMELAB_MCP_TOKEN", "HOMELAB_MCP_TOKEN_FILE"),
 		HealthTimeout: durationEnv("HEALTH_TIMEOUT", 5*time.Second),
 		HealthWorkers: intEnv("HEALTH_WORKERS", 8),
 	}
+}
+
+func secretFromEnv(valueKey, fileKey string) string {
+	if v := strings.TrimSpace(os.Getenv(valueKey)); v != "" {
+		return v
+	}
+	path := strings.TrimSpace(os.Getenv(fileKey))
+	if path == "" {
+		return ""
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
 }
 
 func envOr(key, defaultValue string) string {
