@@ -105,4 +105,4 @@ rdg:
   auth: rdg_token
 ```
 
-Mount `rdg_token` in the homelab-mcp container; it must match each host’s `RDG_TOKEN` when set. Override URL with `RDG_<NODE>_URL`. Env: `RDG_TIMEOUT`, `RDG_PULL_TIMEOUT`.
+Bearer auth is **only** sent when inventory `rdg.auth` names a secret file **and** that secret is non-empty — omit `auth` when the gateway has no `RDG_TOKEN` (same as open `rdg` CLI with no `--token`). Override URL with `RDG_<NODE>_URL`. Env: `RDG_TIMEOUT`, `RDG_PULL_TIMEOUT`.
