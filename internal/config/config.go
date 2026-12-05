@@ -18,6 +18,8 @@ type Config struct {
 	HealthTimeout     time.Duration
 	HealthWorkers     int
 	MCPProxyServices  []string
+	RDGTimeout        time.Duration
+	RDGPullTimeout    time.Duration
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -32,6 +34,8 @@ func Load() Config {
 		HealthTimeout:     durationEnv("HEALTH_TIMEOUT", 5*time.Second),
 		HealthWorkers:     intEnv("HEALTH_WORKERS", 8),
 		MCPProxyServices:  csvEnv("MCP_PROXY_SERVICES", []string{"yamtrack"}),
+		RDGTimeout:        durationEnv("RDG_TIMEOUT", 30*time.Second),
+		RDGPullTimeout:    durationEnv("RDG_PULL_TIMEOUT", 10*time.Minute),
 	}
 }
 

@@ -14,6 +14,7 @@ import (
 	"github.com/jaypyles/homelab-mcp/internal/jsonapi"
 	"github.com/jaypyles/homelab-mcp/internal/mcpserver"
 	"github.com/jaypyles/homelab-mcp/internal/mcpproxy"
+	"github.com/jaypyles/homelab-mcp/internal/rdg"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -43,7 +44,14 @@ func main() {
 		}
 		cancel()
 	}
-	mcpServer := mcpserver.New(cat, gw, proxyReg)
+	rdgNodes, rdgErr := rdg.NewNodes(files, secrets, cfg.RDGTimeout, cfg.RDGPullTimeout)
+	if rdgErr != nil {
+		log.Printf("rdg: partial config: %v", rdgErr)
+	}
+	if rdgNodes != nil {
+		log.Printf("rdg: nodes=%v", rdgNodes.NodeNames())
+	}
+	mcpServer := mcpserver.New(cat, gw, proxyReg, rdgNodes)
 	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server {
 		return mcpServer
 	}, &mcp.StreamableHTTPOptions{Stateless: true})

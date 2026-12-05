@@ -4,7 +4,14 @@ package inventory
 type File struct {
 	Version  int                `yaml:"version"`
 	Node     string             `yaml:"node"`
+	RDG      *RDGIntegration    `yaml:"rdg,omitempty"`
 	Services map[string]Service `yaml:"services"`
+}
+
+// RDGIntegration points homelab-mcp at a Remote Docker Gateway for this node.
+type RDGIntegration struct {
+	URL  string `yaml:"url"`
+	Auth string `yaml:"auth"`
 }
 
 // Service describes one compose-managed workload for agents and health checks.
