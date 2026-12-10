@@ -4,6 +4,8 @@ Read-only **homelab control plane** for agents: service inventory, URLs, integra
 
 Domain MCPs (Yamtrack, Searxng, …) stay separate; homelab-mcp answers *what exists, where it lives, is it up*.
 
+Use it when an agent needs inventory lookup, health checks, or REST/MCP escape hatches without hard-coding service URLs.
+
 ## Quick start
 
 ```bash
