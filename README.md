@@ -21,7 +21,7 @@ docker run --rm -p 8080:8080 \
   homelab-mcp
 ```
 
-GHCR: `ghcr.io/jaypyles/homelab-mcp:latest`
+GHCR: `ghcr.io/jaypyles/homelab-mcp:latest` (also tagged by git SHA on `main`)
 
 ## Environment
 
