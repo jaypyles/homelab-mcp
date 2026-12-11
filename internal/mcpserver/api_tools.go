@@ -57,6 +57,11 @@ func registerAPITools(server *mcp.Server, gw *apigateway.Gateway) {
 	}, radarrTool(gw))
 
 	mcp.AddTool(server, &mcp.Tool{
+		Name:        "homelab_prowlarr_api_request",
+		Description: "Call the Prowlarr API (/api/v1/...). Auth from inventory + secrets. Do not include API key.",
+	}, prowlarrTool(gw))
+
+	mcp.AddTool(server, &mcp.Tool{
 		Name:        "homelab_jellyfin_api_request",
 		Description: "Call the Jellyfin API. X-Emby-Token auth is added. Paths start with /.",
 	}, jellyfinTool(gw))
@@ -82,6 +87,12 @@ func sonarrTool(gw *apigateway.Gateway) mcp.ToolHandlerFor[apiRequestParams, api
 func radarrTool(gw *apigateway.Gateway) mcp.ToolHandlerFor[apiRequestParams, apiRequestOutput] {
 	return apiTool(gw, func(g *apigateway.Gateway, in jsonapi.RequestInput) jsonapi.Result {
 		return g.Radarr(in)
+	})
+}
+
+func prowlarrTool(gw *apigateway.Gateway) mcp.ToolHandlerFor[apiRequestParams, apiRequestOutput] {
+	return apiTool(gw, func(g *apigateway.Gateway, in jsonapi.RequestInput) jsonapi.Result {
+		return g.Prowlarr(in)
 	})
 }
 
