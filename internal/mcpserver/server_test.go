@@ -32,14 +32,14 @@ func TestToolResultsExposeResponseData(t *testing.T) {
 		_, _ = w.Write([]byte(bodies[parts[len(parts)-1]]))
 	}))
 	defer upstream.Close()
-	for _, key := range []string{"SONARR_API_KEY", "RADARR_API_KEY", "JELLYFIN_API_KEY", "YAMTRACK_TOKEN"} {
+	for _, key := range []string{"SONARR_API_KEY", "RADARR_API_KEY", "PROWLARR_API_KEY", "JELLYFIN_API_KEY", "YAMTRACK_TOKEN"} {
 		t.Setenv(key, "test-token")
 	}
 	t.Setenv("QB_USERNAME", "test-user")
 	t.Setenv("QB_PASSWORD", "test-password")
 
 	services := make(map[string]inventory.Service)
-	for _, key := range []string{"sonarr", "radarr", "jellyfin", "qbittorrent", "yamtrack"} {
+	for _, key := range []string{"sonarr", "radarr", "prowlarr", "jellyfin", "qbittorrent", "yamtrack"} {
 		services[key] = inventory.Service{
 			Title: key, URLs: inventory.URLs{Internal: upstream.URL, Public: upstream.URL},
 			Health: inventory.Health{Path: "/object"},
@@ -63,7 +63,7 @@ func TestToolResultsExposeResponseData(t *testing.T) {
 	defer session.Close()
 
 	for _, tool := range []string{
-		"homelab_sonarr_api_request", "homelab_radarr_api_request",
+		"homelab_sonarr_api_request", "homelab_radarr_api_request", "homelab_prowlarr_api_request",
 		"homelab_jellyfin_api_request", "homelab_qb_api_request", "homelab_yamtrack_api_request",
 	} {
 		for _, kind := range []string{"object", "array", "string", "null"} {

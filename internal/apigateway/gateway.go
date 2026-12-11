@@ -13,11 +13,12 @@ import (
 )
 
 const (
-	serviceSonarr    = "sonarr"
-	serviceRadarr    = "radarr"
-	serviceJellyfin  = "jellyfin"
-	serviceQB        = "qbittorrent"
-	serviceYamtrack  = "yamtrack"
+	serviceSonarr   = "sonarr"
+	serviceRadarr   = "radarr"
+	serviceProwlarr = "prowlarr"
+	serviceJellyfin = "jellyfin"
+	serviceQB       = "qbittorrent"
+	serviceYamtrack = "yamtrack"
 )
 
 // Gateway proxies authenticated REST calls using inventory URLs + secrets.
@@ -60,6 +61,11 @@ func (g *Gateway) Sonarr(in jsonapi.RequestInput) jsonapi.Result {
 // Radarr proxies an authenticated Radarr API request.
 func (g *Gateway) Radarr(in jsonapi.RequestInput) jsonapi.Result {
 	return g.keyRequest(serviceRadarr, in, "RADARR")
+}
+
+// Prowlarr proxies an authenticated Prowlarr API request.
+func (g *Gateway) Prowlarr(in jsonapi.RequestInput) jsonapi.Result {
+	return g.keyRequest(serviceProwlarr, in, "PROWLARR")
 }
 
 // Jellyfin proxies an authenticated Jellyfin API request.

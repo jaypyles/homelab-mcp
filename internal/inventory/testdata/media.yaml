@@ -32,3 +32,13 @@ services:
         auth: X-Api-Key
         secret: sonarr_api
     tags: [arr]
+
+  prowlarr:
+    title: Prowlarr
+    urls:
+      internal: http://127.0.0.1:19696
+    integrations:
+      api:
+        auth: X-Api-Key
+        secret: prowlarr_api
+    tags: [arr]

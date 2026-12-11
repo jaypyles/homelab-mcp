@@ -44,6 +44,7 @@ URLs come from inventory (`urls.internal`). Keys are read from `SECRETS_PATH/<na
 |---------|-------------|----------------|
 | Sonarr | `sonarr_api` | `SONARR_API_KEY` |
 | Radarr | `radarr_api` | `RADARR_API_KEY` |
+| Prowlarr | `prowlarr_api` | `PROWLARR_API_KEY` |
 | Jellyfin | `jellyfin_api` | `JELLYFIN_API_KEY` |
 | Yamtrack | `yamtrack_integration_token` | `YAMTRACK_TOKEN` |
 | qBittorrent | `qb_webui` (`user:pass` or two lines) | `QB_USERNAME` / `QB_PASSWORD` |
@@ -57,6 +58,7 @@ URLs come from inventory (`urls.internal`). Keys are read from `SECRETS_PATH/<na
 | `homelab_health_summary` | Optional `id` or `tag` |
 | `homelab_sonarr_api_request` | Sonarr REST escape hatch (`/api/v3/...`) |
 | `homelab_radarr_api_request` | Radarr REST escape hatch |
+| `homelab_prowlarr_api_request` | Prowlarr REST escape hatch (`/api/v1/...`) |
 | `homelab_jellyfin_api_request` | Jellyfin REST escape hatch |
 | `homelab_qb_api_request` | qBittorrent WebUI (`/api/v2/...`) |
 | `homelab_yamtrack_api_request` | Yamtrack REST; use `{token}` in path |
